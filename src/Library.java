@@ -28,6 +28,23 @@ public class Library {
         return false;
     }
 
+    public void addItemToBranch(LibraryBranch branch, LibraryItem item) {
+
+        if (branch == null || item == null) {
+            throw new IllegalArgumentException("Branch or item can't be null.");
+        }
+
+        if (!branches.contains(branch)) {
+            throw new IllegalArgumentException("Branch does not belong to this library.");
+        }
+
+        if (isItemInLibrary(item)) {
+            throw new IllegalArgumentException("Item already belongs to a branch.");
+        }
+
+        branch.addItem(item);
+    }
+
     public Reservation reserve(Member member, Reservable thingToReserve) {
 
         if (member == null || thingToReserve == null) {
@@ -78,6 +95,10 @@ public class Library {
     
     public void cancelReservation(Reservation reservation){
 
+        if (reservation == null) {
+            throw new IllegalArgumentException("Reservation cannot be null.");
+        }
+
         Reservable thingToReserve = reservation.getThingToReserve();
         Member member = reservation.getMember();
 
@@ -110,6 +131,8 @@ public class Library {
             StudyRoom room = (StudyRoom) thingToReserve;
             room.cancelReservation(reservation);
         }
+
+        throw new IllegalArgumentException("Invalid reservation to cancel!");
     }
 }
 

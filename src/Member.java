@@ -34,7 +34,7 @@ public abstract class Member {
 
     public void setName(String name) {
         if(name == null || name.isBlank()){
-            throw new IllegalArgumentException("Name can not be empty");
+            throw new IllegalArgumentException("Name can not be empty.");
         }
 
         this.name = name;

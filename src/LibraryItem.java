@@ -12,8 +12,8 @@ public abstract class LibraryItem implements Reservable {
 
     LibraryItem(String title, String shelfLocation){
         setTitle(title);
-        this.id = nextId++;
         setShelfLocation(shelfLocation);
+        this.id = nextId++;
     }
 
     public String getTitle(){
