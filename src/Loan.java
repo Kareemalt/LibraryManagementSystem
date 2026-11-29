@@ -64,4 +64,7 @@ public class Loan {
         return Math.max(0, ChronoUnit.DAYS.between(dueDate, temp));
     }
 
+    public double calculateLateFee(){
+        return item.getLateFee(getLateDays());
+    }
 }

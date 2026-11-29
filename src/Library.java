@@ -134,5 +134,53 @@ public class Library {
 
         throw new IllegalArgumentException("Invalid reservation to cancel!");
     }
+
+    public double returnItem(Loan loan){
+
+        if(loan == null){
+            throw new IllegalArgumentException("The loan can not be null!");
+        }
+
+        if(!members.contains(loan.getMember())){
+            throw new IllegalArgumentException("Member is not registered in the library!");
+        }
+
+        if(loan.isReturned()){
+            throw new IllegalArgumentException("The item has already been returned.");
+        }
+
+        loan.returnItem();
+        loan.getItem().markReturned();
+
+        return loan.calculateLateFee();
+    }
+
+    public void transferItem(LibraryBranch source, LibraryBranch destination, int itemId){
+
+        if(source == null || destination == null){
+            throw new IllegalArgumentException("Branches can not be null!");
+        }
+
+        LibraryItem item = source.findItemById(itemId);
+
+        if(destination == source){
+            throw new IllegalStateException("Item is already in the branch.");
+        }
+
+        if(!branches.contains(destination) || !branches.contains(source)){
+            throw new IllegalArgumentException("One of the branches is not registered in the library.");
+        }
+
+        if(item == null){
+            throw new IllegalArgumentException("The item does not exist in the source branch.");
+        }
+
+        if(!item.isAvailable()){
+            throw new IllegalStateException("The item is currently borrowed, it can't be transferred");
+        }
+
+        source.removeItem(item);
+        destination.addItem(item);
+    }
 }
 
