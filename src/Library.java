@@ -6,12 +6,26 @@ public class Library {
     private ArrayList<Member> members = new ArrayList<>();
 
     public void addBranch(LibraryBranch branch){
+
+        if(branch == null){
+            throw new IllegalArgumentException("A branch can't be null!");
+        }
+
+        if(branches.contains(branch)){
+            throw new IllegalArgumentException("Branch is already in library.");
+        }
+
         branches.add(branch);
     }
 
     public void registerMember(Member member) {
+
         if (member == null) {
             throw new IllegalArgumentException("Member cannot be null.");
+        }
+
+        if(members.contains(member)){
+            throw new IllegalArgumentException("Member is already registered.");
         }
 
         members.add(member);
@@ -131,8 +145,10 @@ public class Library {
             StudyRoom room = (StudyRoom) thingToReserve;
             room.cancelReservation(reservation);
         }
+        else{
+            throw new IllegalArgumentException("Invalid reservation to cancel!");
+        }
 
-        throw new IllegalArgumentException("Invalid reservation to cancel!");
     }
 
     public double returnItem(Loan loan){
@@ -141,12 +157,29 @@ public class Library {
             throw new IllegalArgumentException("The loan can not be null!");
         }
 
-        if(!members.contains(loan.getMember())){
+        Member member = loan.getMember();
+
+        if(!members.contains(member)){
             throw new IllegalArgumentException("Member is not registered in the library!");
+        }
+
+        if (!member.getBorrowingHistory().getLoans().contains(loan)) {
+            throw new IllegalArgumentException("This loan does not belong to the member's borrowing history!");
         }
 
         if(loan.isReturned()){
             throw new IllegalArgumentException("The item has already been returned.");
+        }
+
+        LibraryItem item = loan.getItem();
+
+        for (Reservation reservation : item.getReservations()) {
+            if (reservation.getMember() == member &&
+                    reservation.getThingToReserve() == item) {
+
+                item.cancelReservation(reservation);
+                break;
+            }
         }
 
         loan.returnItem();
@@ -181,6 +214,20 @@ public class Library {
 
         source.removeItem(item);
         destination.addItem(item);
+    }
+
+    public ArrayList<Loan> getOverdueLoans() {
+        ArrayList<Loan> overdueLoans = new ArrayList<>();
+
+        for (Member member : members) {
+            for (Loan loan : member.getBorrowingHistory().getLoans()) {
+                if (loan.isOverdue()) {
+                    overdueLoans.add(loan);
+                }
+            }
+        }
+
+        return overdueLoans;
     }
 }
 
